@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hindi Activity Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+            background-color: #f5f5f5;
+        }
+
+        .activity-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            min-height: 90vh;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            background-color: white;
+        }
+
+        .activity-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            opacity: 0.7;
+        }
+
+        .content-overlay {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            margin-bottom: 8px;
+            color: #2980b9;
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 8px 15px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        .header p {
+            font-size: 16px;
+            font-weight: bold;
+            color: #34495e;
+        }
+
+        .activity-area {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            gap: 15px;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .input-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid #3498db;
+            background-color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+            color: #333;
+            text-align: center;
+        }
+
+        .input-circle.correct {
+            background-color: rgba(46, 204, 113, 0.9);
+            border-color: #27ae60;
+            color: white;
+        }
+
+        .input-circle.incorrect {
+            background-color: rgba(231, 76, 60, 0.9);
+            border-color: #c0392b;
+            color: white;
+        }
+
+        .input-circle:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.5);
+            border-color: #2980b9;
+        }
+
+        .trace-section {
+            display: flex;
+            flex-direction: column;
+            background-color: rgba(241, 248, 255, 0.7);
+            border-radius: 10px;
+            padding: 12px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 15px;
+        }
+
+        .trace-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .trace-header h3 {
+            color: #2c3e50;
+            font-size: 16px;
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .trace-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .trace-btn {
+            padding: 6px 12px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s;
+        }
+
+        .trace-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .trace-canvas {
+            width: 100%;
+            height: 150px;
+            border: 2px dashed #3498db;
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.8);
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .tools-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+            padding: 12px;
+            background-color: rgba(241, 248, 255, 0.7);
+            border-radius: 10px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .tool-btn {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .tool-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .tool-btn:active {
+            transform: translateY(1px);
+        }
+
+        .hindi-keyboard {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.98);
+            padding: 10px;
+            border-top: 2px solid #3498db;
+            display: none;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            z-index: 10;
+            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.2);
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+
+        .keyboard-key {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .keyboard-key:hover {
+            background-color: #e9f7fe;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.15);
+        }
+
+        .keyboard-key.wide {
+            width: 80px;
+        }
+
+        .keyboard-key.space {
+            width: 150px;
+        }
+
+        .validation-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            z-index: 100;
+            text-align: center;
+            display: none;
+            max-width: 280px;
+            width: 90%;
+            animation: popIn 0.4s ease-out;
+        }
+
+        .validation-popup.success {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .validation-popup.error {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .validation-popup.info {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: translate(-50%, -50%) scale(0.7);
+                opacity: 0;
+            }
+
+            70% {
+                transform: translate(-50%, -50%) scale(1.05);
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .validation-popup h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .validation-popup p {
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .validation-popup button {
+            padding: 6px 15px;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #333;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .validation-popup button:hover {
+            background-color: white;
+            transform: scale(1.03);
+        }
+
+        .score-display {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 8px 12px;
+            border-radius: 6px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .input-validation {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .input-with-validation {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @media (min-width: 768px) {
+            .activity-container {
+                max-width: 98%;
+                height: 600px;
+            }
+
+            .content-overlay {
+                padding: 20px;
+            }
+
+            .activity-area {
+                flex-direction: row;
+            }
+
+            .main-content {
+                flex: 3;
+            }
+
+            .tools-section {
+                flex: 1;
+            }
+
+            .input-circle {
+                width: 55px;
+                height: 55px;
+            }
+
+            .trace-canvas {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="activity-container">
+        <!-- Background image -->
+        <img src="../Img/Sky.jpg" alt="Hindi Activity" class="activity-bg">
+
+        <div class="content-overlay">
+            <div class="header">
+                <h1>हिंदी गतिविधि प्रश्नोत्तरी</h1>
+                <p>नीचे दिए गए खाली घेरों में उत्तर भरें</p>
+            </div>
+
+            <div class="score-display">
+                स्कोर: <span id="score">0</span>/7
+            </div>
+
+            <div class="activity-area">
+                <div class="main-content">
+                    <div class="input-section">
+                        <!-- 7 input circles with individual validation -->
+                        <div class="input-with-validation">
+                            <input type="text" class="input-circle" maxlength="1" data-correct="क" data-index="1">
+                            <div class="input-validation">
+                            </div>
+                        </div>
+                        <div class="input-with-validation">
+                            <input type="text" class="input-circle" maxlength="1" data-correct="ख" data-index="2">
+                            <div class="input-validation">
+                            </div>
+                        </div>
+                        <div class="input-with-validation">
+                            <input type="text" class="input-circle" maxlength="1" data-correct="ग" data-index="3">
+                            <div class="input-validation">
+                            </div>
+                        </div>
+                        <div class="input-with-validation">
+                            <input type="text" class="input-circle" maxlength="1" data-correct="घ" data-index="4">
+                            <div class="input-validation">
+                            </div>
+                        </div>
+                        <div class="input-with-validation">
+                            <input type="text" class="input-circle" maxlength="1" data-correct="ङ" data-index="5">
+                            <div class="input-validation">
+                            </div>
+                        </div>
+                        <div class="input-with-validation">
+                            <input type="text" class="input-circle" maxlength="1" data-correct="च" data-index="6">
+                            <div class="input-validation">
+                            </div>
+                        </div>
+                        <div class="input-with-validation">
+                            <input type="text" class="input-circle" maxlength="1" data-correct="छ" data-index="7">
+                            <div class="input-validation">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="trace-section">
+                        <div class="trace-header">
+                            <h3>अक्षर ट्रेसिंग क्षेत्र</h3>
+                            <div class="trace-controls">
+                                <button class="trace-btn" id="clearTrace">साफ करें</button>
+                            </div>
+                        </div>
+                        <canvas class="trace-canvas" id="traceCanvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="tools-section">
+                    <button class="tool-btn" id="checkBtn">सभी उत्तर जांचें</button>
+                    <button class="tool-btn" id="resetBtn">रीसेट करें</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hindi Keyboard -->
+        <div class="hindi-keyboard" id="hindiKeyboard">
+            <!-- Keyboard keys will be generated dynamically -->
+        </div>
+
+        <!-- Validation Popup -->
+        <div class="validation-popup" id="validationPopup">
+            <h3 id="popupTitle">उत्तर जांच</h3>
+            <p id="popupText">आपके उत्तर जांचे जा रहे हैं...</p>
+            <button id="popupButton">ठीक है</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Hindi characters for the keyboard
+            const hindiChars = [
+                'क', 'ख', 'ग', 'घ', 'ङ', 'च', 'छ', 'ज', 'झ', 'ञ',
+                'ट', 'ठ', 'ड', 'ढ', 'ण', 'त', 'थ', 'द', 'ध', 'न',
+                'प', 'फ', 'ब', 'भ', 'म', 'य', 'र', 'ल', 'व', 'श',
+                'ष', 'स', 'ह', 'क्ष', 'त्र', 'ज्ञ', 'अ', 'आ', 'इ', 'ई',
+                'उ', 'ऊ', 'ऋ', 'ए', 'ऐ', 'ओ', 'औ', 'अं', 'अः'
+            ];
+
+            // Generate Hindi keyboard
+            const keyboard = document.getElementById('hindiKeyboard');
+
+            // Add Hindi characters
+            hindiChars.forEach(char => {
+                const key = document.createElement('div');
+                key.className = 'keyboard-key';
+                key.textContent = char;
+                key.addEventListener('click', function () {
+                    if (activeInput) {
+                        activeInput.value = char;
+                        activeInput.style.backgroundColor = '';
+                        // Remove any previous validation classes
+                        activeInput.classList.remove('correct', 'incorrect');
+                    }
+                });
+                keyboard.appendChild(key);
+            });
+
+            // Add special keys
+            const spaceKey = document.createElement('div');
+            spaceKey.className = 'keyboard-key space';
+            spaceKey.textContent = 'Space';
+            spaceKey.addEventListener('click', function () {
+                if (activeInput) {
+                    activeInput.value = ' ';
+                }
+            });
+            keyboard.appendChild(spaceKey);
+
+            const backspaceKey = document.createElement('div');
+            backspaceKey.className = 'keyboard-key wide';
+            backspaceKey.textContent = '⌫';
+            backspaceKey.addEventListener('click', function () {
+                if (activeInput) {
+                    activeInput.value = '';
+                    activeInput.style.backgroundColor = '';
+                    // Remove any previous validation classes
+                    activeInput.classList.remove('correct', 'incorrect');
+                }
+            });
+            keyboard.appendChild(backspaceKey);
+
+            const closeKey = document.createElement('div');
+            closeKey.className = 'keyboard-key wide';
+            closeKey.textContent = 'बंद करें';
+            closeKey.addEventListener('click', hideHindiKeyboard);
+            keyboard.appendChild(closeKey);
+
+            // Tracing functionality
+            const traceCanvas = document.getElementById('traceCanvas');
+            const clearTrace = document.getElementById('clearTrace');
+
+            // Set canvas size
+            function setCanvasSize() {
+                traceCanvas.width = traceCanvas.offsetWidth;
+                traceCanvas.height = traceCanvas.offsetHeight;
+            }
+            setCanvasSize();
+
+            let isDrawing = false;
+            let lastX = 0;
+            let lastY = 0;
+            const ctx = traceCanvas.getContext('2d');
+
+            // Set up canvas
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#3498db';
+
+            // Drawing functions
+            function startDrawing(e) {
+                isDrawing = true;
+                [lastX, lastY] = getCoordinates(e);
+
+                // Prevent scrolling on touch devices
+                if (e.type === 'touchstart') {
+                    e.preventDefault();
+                }
+            }
+
+            function draw(e) {
+                if (!isDrawing) return;
+
+                const [x, y] = getCoordinates(e);
+
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+
+                [lastX, lastY] = [x, y];
+
+                // Prevent scrolling on touch devices
+                if (e.type === 'touchmove') {
+                    e.preventDefault();
+                }
+            }
+
+            function stopDrawing() {
+                isDrawing = false;
+            }
+
+            function getCoordinates(e) {
+                const rect = traceCanvas.getBoundingClientRect();
+                const scaleX = traceCanvas.width / rect.width;
+                const scaleY = traceCanvas.height / rect.height;
+
+                let clientX, clientY;
+
+                if (e.type.includes('touch')) {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
+
+                return [
+                    (clientX - rect.left) * scaleX,
+                    (clientY - rect.top) * scaleY
+                ];
+            }
+
+            // Event listeners for tracing
+            traceCanvas.addEventListener('mousedown', startDrawing);
+            traceCanvas.addEventListener('mousemove', draw);
+            traceCanvas.addEventListener('mouseup', stopDrawing);
+            traceCanvas.addEventListener('mouseout', stopDrawing);
+
+            traceCanvas.addEventListener('touchstart', startDrawing, { passive: false });
+            traceCanvas.addEventListener('touchmove', draw, { passive: false });
+            traceCanvas.addEventListener('touchend', stopDrawing);
+
+            // Trace controls
+            clearTrace.addEventListener('click', function () {
+                ctx.clearRect(0, 0, traceCanvas.width, traceCanvas.height);
+            });
+
+            // Draw initial sample letter
+            ctx.clearRect(0, 0, traceCanvas.width, traceCanvas.height);
+            ctx.font = '100px Arial';
+            ctx.fillStyle = 'rgba(52, 152, 219, 0.2)';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('क', traceCanvas.width / 2, traceCanvas.height / 2);
+
+            // Validation functionality
+            const checkBtn = document.getElementById('checkBtn');
+            const validationPopup = document.getElementById('validationPopup');
+            const popupTitle = document.getElementById('popupTitle');
+            const popupText = document.getElementById('popupText');
+            const popupButton = document.getElementById('popupButton');
+            const scoreDisplay = document.getElementById('score');
+
+            let score = 0;
+
+            function showPopup(type, title, text) {
+                validationPopup.className = `validation-popup ${type}`;
+                popupTitle.textContent = title;
+                popupText.textContent = text;
+                validationPopup.style.display = 'block';
+
+                // Auto-hide after 3 seconds for success messages
+                if (type === 'success') {
+                    setTimeout(() => {
+                        validationPopup.style.display = 'none';
+                    }, 3000);
+                }
+            }
+
+            // Update score function
+            function updateScore() {
+                const correctInputs = document.querySelectorAll('.input-circle.correct').length;
+                score = correctInputs;
+                scoreDisplay.textContent = score;
+            }
+
+            // Check all answers
+            function validateAllAnswers() {
+                const inputs = document.querySelectorAll('.input-circle');
+                let allFilled = true;
+                let correctCount = 0;
+
+                // Reset all validation classes
+                inputs.forEach(input => {
+                    input.classList.remove('correct', 'incorrect');
+                });
+
+                // Check each input
+                inputs.forEach(input => {
+                    const userAnswer = input.value.trim();
+                    const correctAnswer = input.getAttribute('data-correct');
+
+                    if (userAnswer === '') {
+                        allFilled = false;
+                    } else if (userAnswer === correctAnswer) {
+                        input.classList.add('correct');
+                        correctCount++;
+                    } else {
+                        input.classList.add('incorrect');
+                    }
+                });
+
+                // Update score
+                score = correctCount;
+                scoreDisplay.textContent = score;
+
+                // Show appropriate popup
+                if (!allFilled) {
+                    showPopup('error', 'अधूरा कार्य', 'कृपया सभी खाली घेरे भरें।');
+                } else if (correctCount === inputs.length) {
+                    showPopup('success', 'बधाई हो!', 'सभी उत्तर सही हैं! आपने पूर्ण अंक प्राप्त किए हैं।');
+                } else {
+                    showPopup('error', 'उत्तर जांच', `आपने ${correctCount} सही उत्तर दिए हैं। कृपया गलत उत्तर सुधारें।`);
+                }
+            }
+
+            checkBtn.addEventListener('click', validateAllAnswers);
+
+            // Close validation popup
+            popupButton.addEventListener('click', function () {
+                validationPopup.style.display = 'none';
+            });
+
+            // Reset functionality
+            const resetBtn = document.getElementById('resetBtn');
+            resetBtn.addEventListener('click', function () {
+                document.querySelectorAll('.input-circle').forEach(input => {
+                    input.value = '';
+                    input.style.backgroundColor = '';
+                    input.classList.remove('correct', 'incorrect');
+                });
+                score = 0;
+                scoreDisplay.textContent = score;
+                showPopup('info', 'रीसेट', 'सभी उत्तर रीसेट किए गए हैं!');
+            });
+
+            // Hindi keyboard functionality
+            let activeInput = null;
+            const inputCircles = document.querySelectorAll('.input-circle');
+
+            inputCircles.forEach(circle => {
+                circle.addEventListener('click', function () {
+                    showHindiKeyboard(this);
+                });
+            });
+
+            function showHindiKeyboard(input) {
+                activeInput = input;
+                keyboard.style.display = 'flex';
+            }
+
+            function hideHindiKeyboard() {
+                keyboard.style.display = 'none';
+                activeInput = null;
+            }
+
+            // Close keyboard when clicking outside
+            document.addEventListener('click', function (e) {
+                if (!keyboard.contains(e.target) &&
+                    !e.target.classList.contains('input-circle') &&
+                    !e.target.classList.contains('validate-btn')) {
+                    hideHindiKeyboard();
+                }
+            });
+
+            // Handle window resize
+            window.addEventListener('resize', function () {
+                setCanvasSize();
+                // Redraw the sample letter
+                ctx.clearRect(0, 0, traceCanvas.width, traceCanvas.height);
+                ctx.font = '100px Arial';
+                ctx.fillStyle = 'rgba(52, 152, 219, 0.2)';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('क', traceCanvas.width / 2, traceCanvas.height / 2);
+            });
+        });
+    </script>
+</body>
+
+</html>

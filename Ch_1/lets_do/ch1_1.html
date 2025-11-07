@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Learning Activity</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(to right, #4a6ee0, #6e8efb);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .activity-area {
+            flex: 3;
+            padding: 25px;
+            background-color: #f8f9fa;
+            position: relative;
+        }
+
+        .activity-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            height: 100%;
+            position: relative;
+        }
+
+        .activity-title {
+            font-size: 22px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 2px solid #eaeaea;
+            padding-bottom: 10px;
+        }
+
+        .activity-content {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .word-group {
+            background-color: #f0f4ff;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .word-group h3 {
+            color: #4a6ee0;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .words {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .word {
+            background-color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .input-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f4ff;
+            border-radius: 8px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .input-label {
+            width: 120px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .invisible-input {
+            flex: 1;
+            height: 40px;
+            border: 2px dashed #a777e3;
+            border-radius: 6px;
+            background-color: rgba(167, 119, 227, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .invisible-input:hover {
+            background-color: rgba(167, 119, 227, 0.2);
+        }
+
+        .invisible-input.active {
+            background-color: rgba(167, 119, 227, 0.3);
+            border-style: solid;
+        }
+
+        .tools-section {
+            flex: 1;
+            padding: 25px;
+            background-color: #f0f4ff;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .tool-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tool-card h3 {
+            color: #4a6ee0;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tool-card h3 i {
+            font-size: 20px;
+        }
+
+        .drawing-tool {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .canvas-container {
+            border: 2px solid #eaeaea;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #f8f9fa;
+        }
+
+        #drawingCanvas {
+            background-color: white;
+            cursor: crosshair;
+            display: block;
+        }
+
+        .drawing-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .color-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .color-btn.active {
+            border-color: #4a6ee0;
+            transform: scale(1.1);
+        }
+
+        .brush-size {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .action-btn {
+            padding: 10px 15px;
+            background: linear-gradient(to right, #4a6ee0, #6e8efb);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .audio-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .audio-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            background: linear-gradient(to right, #4a6ee0, #6e8efb);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .audio-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .audio-btn i {
+            font-size: 20px;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hidden-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 5;
+        }
+
+        .trace-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.02);
+            pointer-events: none;
+            z-index: 10;
+            border-radius: 10px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 15px;
+            background-color: #f0f4ff;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .instructions {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #e8f4ff;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        .instructions h4 {
+            margin-bottom: 5px;
+            color: #4a6ee0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Interactive Learning Activity</h1>
+            <p>Complete the activity by filling invisible inputs and using the tracing tool</p>
+        </div>
+        
+        <div class="content">
+            <div class="activity-area">
+                <div class="activity-container">
+                    <h2 class="activity-title">Word Matching Activity</h2>
+                    
+                    <div class="activity-content">
+                        <div class="word-group">
+                            <h3>Group 1</h3>
+                            <div class="words">
+                                <div class="word">命令</div>
+                                <div class="word">fag</div>
+                                <div class="word">rug</div>
+                            </div>
+                        </div>
+                        
+                        <div class="word-group">
+                            <h3>Group 2</h3>
+                            <div class="words">
+                                <div class="word">sarch</div>
+                                <div class="word">search</div>
+                                <div class="word">af</div>
+                            </div>
+                        </div>
+                        
+                        <div class="word-group">
+                            <h3>Group 3</h3>
+                            <div class="words">
+                                <div class="word">afbar</div>
+                                <div class="word">text</div>
+                                <div class="word">forg2</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-section">
+                        <h3>Fill in the blanks:</h3>
+                        
+                        <div class="input-row">
+                            <div class="input-label">Source 1:</div>
+                            <div class="invisible-input" data-input="src1"></div>
+                        </div>
+                        
+                        <div class="input-row">
+                            <div class="input-label">Source 2:</div>
+                            <div class="invisible-input" data-input="src2"></div>
+                        </div>
+                        
+                        <div class="input-row">
+                            <div class="input-label">Source 3:</div>
+                            <div class="invisible-input" data-input="src3"></div>
+                        </div>
+                        
+                        <div class="input-row">
+                            <div class="input-label">Search:</div>
+                            <div class="invisible-input" data-input="search"></div>
+                        </div>
+                        
+                        <div class="instructions">
+                            <h4>How to use:</h4>
+                            <p>Click on the dashed areas to activate them, then type your answers. Use the tracing tool to practice writing.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Hidden canvas for tracing -->
+                    <canvas class="hidden-canvas" id="traceCanvas"></canvas>
+                    <div class="trace-overlay"></div>
+                </div>
+            </div>
+            
+            <div class="tools-section">
+                <div class="tool-card">
+                    <h3><i>✏️</i> Tracing Tool</h3>
+                    <div class="drawing-tool">
+                        <div class="canvas-container">
+                            <canvas id="drawingCanvas" width="300" height="200"></canvas>
+                        </div>
+                        <div class="drawing-controls">
+                            <div class="color-btn active" style="background-color: black;" data-color="black"></div>
+                            <div class="color-btn" style="background-color: red;" data-color="red"></div>
+                            <div class="color-btn" style="background-color: blue;" data-color="blue"></div>
+                            <div class="color-btn" style="background-color: green;" data-color="green"></div>
+                            <div class="brush-size">
+                                <span>Size:</span>
+                                <input type="range" id="brushSize" min="1" max="10" value="3">
+                            </div>
+                        </div>
+                        <div class="drawing-controls">
+                            <button class="action-btn" id="clearCanvas">Clear Drawing</button>
+                            <button class="action-btn" id="toggleTrace">Toggle Trace Mode</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tool-card">
+                    <h3><i>🔊</i> Audio Tool</h3>
+                    <div class="audio-controls">
+                        <button class="audio-btn" id="playInstructions">
+                            <i>▶</i> Play Instructions
+                        </button>
+                        <button class="audio-btn" id="playWords">
+                            <i>🔊</i> Play Words
+                        </button>
+                        <div class="volume-control">
+                            <span>Volume:</span>
+                            <input type="range" id="volumeControl" min="0" max="100" value="80">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tool-card">
+                    <h3><i>⚙️</i> Activity Controls</h3>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <button class="action-btn" id="checkAnswers">Check Answers</button>
+                        <button class="action-btn" id="resetActivity">Reset Activity</button>
+                        <button class="action-btn" id="showHint">Show Hint</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Interactive Learning Activity &copy; 2023 | Use the tools to complete the activity</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize variables
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let currentColor = 'black';
+        let brushSize = 3;
+        let traceMode = false;
+        
+        // Get canvas elements
+        const drawingCanvas = document.getElementById('drawingCanvas');
+        const traceCanvas = document.getElementById('traceCanvas');
+        const ctx = drawingCanvas.getContext('2d');
+        const traceCtx = traceCanvas.getContext('2d');
+        
+        // Set initial canvas background to white
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, drawingCanvas.width, drawingCanvas.height);
+        
+        // Set trace canvas to match activity container size
+        const activityContainer = document.querySelector('.activity-container');
+        function resizeTraceCanvas() {
+            traceCanvas.width = activityContainer.offsetWidth;
+            traceCanvas.height = activityContainer.offsetHeight;
+        }
+        
+        // Initial resize
+        resizeTraceCanvas();
+        
+        // Resize on window resize
+        window.addEventListener('resize', resizeTraceCanvas);
+        
+        // Color selection for drawing tool
+        document.querySelectorAll('.color-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.color-btn').forEach(b => {
+                    b.classList.remove('active');
+                });
+                this.classList.add('active');
+                currentColor = this.getAttribute('data-color');
+            });
+        });
+        
+        // Brush size control
+        document.getElementById('brushSize').addEventListener('input', function() {
+            brushSize = this.value;
+        });
+        
+        // Drawing functions
+        drawingCanvas.addEventListener('mousedown', startDrawing);
+        drawingCanvas.addEventListener('mousemove', draw);
+        drawingCanvas.addEventListener('mouseup', stopDrawing);
+        drawingCanvas.addEventListener('mouseout', stopDrawing);
+        
+        // Touch events for mobile devices
+        drawingCanvas.addEventListener('touchstart', handleTouchStart);
+        drawingCanvas.addEventListener('touchmove', handleTouchMove);
+        drawingCanvas.addEventListener('touchend', stopDrawing);
+        
+        function startDrawing(e) {
+            isDrawing = true;
+            [lastX, lastY] = getEventCoordinates(e);
+        }
+        
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            const [x, y] = getEventCoordinates(e);
+            
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(x, y);
+            ctx.strokeStyle = currentColor;
+            ctx.lineWidth = brushSize;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            
+            [lastX, lastY] = [x, y];
+        }
+        
+        function stopDrawing() {
+            isDrawing = false;
+        }
+        
+        function handleTouchStart(e) {
+            e.preventDefault();
+            startDrawing(e.touches[0]);
+        }
+        
+        function handleTouchMove(e) {
+            e.preventDefault();
+            draw(e.touches[0]);
+        }
+        
+        function getEventCoordinates(e) {
+            const rect = drawingCanvas.getBoundingClientRect();
+            const scaleX = drawingCanvas.width / rect.width;
+            const scaleY = drawingCanvas.height / rect.height;
+            
+            let clientX, clientY;
+            
+            if (e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            
+            return [
+                (clientX - rect.left) * scaleX,
+                (clientY - rect.top) * scaleY
+            ];
+        }
+        
+        // Clear canvas
+        document.getElementById('clearCanvas').addEventListener('click', function() {
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, drawingCanvas.width, drawingCanvas.height);
+        });
+        
+        // Toggle trace mode
+        document.getElementById('toggleTrace').addEventListener('click', function() {
+            traceMode = !traceMode;
+            if (traceMode) {
+                this.textContent = 'Disable Trace Mode';
+                traceCanvas.style.pointerEvents = 'auto';
+                traceCanvas.style.opacity = '0.7';
+                traceCtx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                traceCtx.fillRect(0, 0, traceCanvas.width, traceCanvas.height);
+                
+                // Add some traceable content
+                traceCtx.font = '20px Arial';
+                traceCtx.fillStyle = 'lightgray';
+                traceCtx.textAlign = 'center';
+                traceCtx.fillText('Trace here...', traceCanvas.width / 2, traceCanvas.height / 2);
+            } else {
+                this.textContent = 'Toggle Trace Mode';
+                traceCanvas.style.pointerEvents = 'none';
+                traceCanvas.style.opacity = '0';
+                traceCtx.clearRect(0, 0, traceCanvas.width, traceCanvas.height);
+            }
+        });
+        
+        // Invisible input functionality
+        document.querySelectorAll('.invisible-input').forEach(input => {
+            input.addEventListener('click', function() {
+                // Remove active class from all inputs
+                document.querySelectorAll('.invisible-input').forEach(inp => {
+                    inp.classList.remove('active');
+                });
+                
+                // Add active class to clicked input
+                this.classList.add('active');
+                
+                // Focus on the input (for keyboard input)
+                const userInput = prompt(`Enter value for ${this.previousElementSibling.textContent}:`);
+                if (userInput) {
+                    this.textContent = userInput;
+                }
+            });
+        });
+        
+        // Audio functionality
+        document.getElementById('playInstructions').addEventListener('click', function() {
+            // In a real implementation, this would play actual audio
+            alert('Playing instructions audio...');
+            speakText('Complete the activity by filling in the invisible inputs and using the tracing tool.');
+        });
+        
+        document.getElementById('playWords').addEventListener('click', function() {
+            // In a real implementation, this would play actual audio
+            alert('Playing words audio...');
+            speakText('命令, fag, rug, sarch, search, af, afbar, text, forg2');
+        });
+        
+        // Volume control
+        document.getElementById('volumeControl').addEventListener('input', function() {
+            // In a real implementation, this would adjust audio volume
+            console.log(`Volume set to ${this.value}%`);
+        });
+        
+        // Activity controls
+        document.getElementById('checkAnswers').addEventListener('click', function() {
+            alert('Checking answers... This would validate your inputs in a real implementation.');
+        });
+        
+        document.getElementById('resetActivity').addEventListener('click', function() {
+            document.querySelectorAll('.invisible-input').forEach(input => {
+                input.textContent = '';
+                input.classList.remove('active');
+            });
+            
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, drawingCanvas.width, drawingCanvas.height);
+            
+            alert('Activity has been reset.');
+        });
+        
+        document.getElementById('showHint').addEventListener('click', function() {
+            alert('Hint: Match the words with their correct categories based on their meanings.');
+        });
+        
+        // Text-to-speech function for demo purposes
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.8;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+    </script>
+</body>
+</html>
